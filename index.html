@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דשבורד מזג האוויר בישראל | Power Query ו-Power BI</title>
+<style>
+  :root{--navy:#1B4965;--teal:#2E86AB;--ink:#1F2937;--muted:#6B7280;--line:#E5E7EB;--bg:#F6F7F9;--card:#fff;--soft:#EEF4F8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  header{background:var(--navy);color:#fff;padding:36px 20px 30px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  .kicker{font-size:13px;letter-spacing:2px;opacity:.75;direction:ltr;text-align:right}
+  h1{margin:6px 0 4px;font-size:32px}
+  .sub{opacity:.85;margin:0}
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 20px;font-size:14px}
+  nav a{color:var(--navy);text-decoration:none}
+  nav a:hover{text-decoration:underline}
+  section{padding:28px 0 8px}
+  h2{color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:6px;margin-top:0}
+  h3{margin:26px 0 8px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+  .facts p{margin:4px 0}
+  .btn{display:inline-block;background:var(--teal);color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;margin:6px 0 6px 8px}
+  .btn.alt{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  code,.f{font-family:Consolas,"Courier New",monospace;background:var(--soft);padding:1px 6px;border-radius:4px;direction:ltr;unicode-bidi:isolate;font-size:.92em}
+  ol.steps>li{margin:10px 0}
+  .note{background:#FFF8E6;border-right:4px solid #E9B949;padding:10px 14px;border-radius:6px;margin:12px 0}
+  .visual{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+  .visual h4{margin:0 0 2px;font-size:18px}
+  .type{color:var(--muted);font-size:14px;margin:0 0 10px}
+  .visual img{max-width:100%;height:auto;margin-bottom:8px;border:1px solid var(--line);border-radius:8px;display:block}
+  details{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:#FBFCFD}
+  summary{cursor:pointer;padding:9px 14px;font-weight:600;color:var(--teal)}
+  details[open] summary{border-bottom:1px solid var(--line)}
+  .inner{padding:10px 16px}
+  table{border-collapse:collapse;width:100%;margin:6px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:6px 10px;text-align:right;vertical-align:top}
+  th{background:var(--soft);width:30%;font-weight:600}
+  ul.tight li{margin:3px 0}
+  .map{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;max-width:420px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 0 40px;direction:ltr}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">POWER BI · POWER QUERY · VISUALIZATION</div>
+    <h1>דשבורד מזג האוויר בישראל</h1>
+    <p class="sub">תרגיל מודרך | ניקוי קובץ גולמי ב-Power Query · הכנת המודל · בניית דשבורד בשני עמודים</p>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#start">בניית דשבורד</a>
+  <a href="#a">א · Power Query</a>
+  <a href="#b">ב · הכנת המודל</a>
+  <a href="#c">ג · עמוד טמפרטורות</a>
+  <a href="#d">ד · עמוד גשם</a>
+  <a href="#e">ה · נראות</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="start">
+  <h2>בניית דשבורד</h2>
+  <p>מטרת התרגיל היא להתנסות בבניית דשבורד על בסיס דשבורד קיים - להכיר את סוגי הגרפים השונים שניתן לבחור, איך בונים אותם, איך משנים עיצוב ועוד.</p>
+  <div class="box facts">
+    <p><b>מקור הנתונים:</b> Open-Meteo, נתונים היסטוריים יומיים. (נתונים מחושבים לפי מודלים מטאורולוגיים)</p>
+    <p><b>ערים:</b> ירושלים, תל אביב, חיפה, באר שבע, אילת, טבריה</p>
+    <p><b>טווח תאריכים:</b> 1.1.2025 עד 30.11.2026</p>
+    <p><b>עמודות בקובץ הגולמי:</b> <span class="f">location_id</span>, <span class="f">time</span>, טמפרטורה מקסימלית, טמפרטורה מינימלית, משקעים, מהירות רוח מקסימלית</p>
+    <p><b>הגשה:</b> קובץ PBIX עם שני עמודים, בהתאם לדשבורד לדוגמה</p>
+  </div>
+  <a class="btn" href="https://app.powerbi.com/view?r=eyJrIjoiOGU1MzFkZmItYzYyMy00OWUzLTg3MjMtMmI3YjI5MjQwOTE3IiwidCI6ImJjNzU3MGYyLWQ4OWUtNDcxZS05YjE4LTZlNWJmMmFkNDI4MSJ9" target="_blank" rel="noopener">לדשבורד לדוגמה</a>
+  <a class="btn alt" href="open-meteo-raw-2025-2026.csv" download>להורדת הקובץ הגולמי</a>
+  <div class="note">מומלץ לפתוח את הדשבורד לדוגמה בחלון נפרד, לבחור ערכים בסלייסרים ולעבור עם העכבר על הגרפים, כדי להבין מה כל רכיב מציג.</div>
+</section>
+
+<section id="a">
+  <h2>חלק א · Power Query: מקובץ גולמי לטבלה נקייה</h2>
+  <p>הורידו את קובץ הנתונים.</p>
+  <p>התחברו לקובץ דרך <b>Get Data -&gt; Text/CSV</b>, ובחלון התצוגה המקדימה בחרו <b>Transform Data</b>. לפני שמבצעים שינויים, בדקו כיצד Power Query קרא את הקובץ ומה בו אינו תואם לטבלת נתונים תקינה.</p>
+
+  <ol class="steps">
+    <li><b>שורות מטא-דאטה.</b> בראש הקובץ מופיעות שורות שמתארות את המיקומים (קואורדינטות, גובה, אזור זמן), ולא נתונים. הסירו את השורות העליונות כך שהשורה שמתחילה ב-<span class="f">location_id, time</span> תהיה הראשונה (<b>Remove Rows → Remove Top Rows</b>).
+      <div class="note">שימו לב: מספר השורות שיש להסיר תלוי באופן שבו Power Query קרא את הקובץ. בדקו בעצמכם היכן מתחילים הנתונים.</div></li>
+    <li>הפכו את השורה הראשונה לשורת כותרות (<b>Use First Row as Headers</b>).</li>
+    <li><b>עמודה ריקה.</b> לאחר הסרת המטא-דאטה נשארת עמודה ללא נתונים. אתרו אותה והסירו אותה.</li>
+    <li><b>שמות עמודות.</b> שנו את שמות העמודות לשמות קצרים, ללא רווחים וללא יחידות, לפי הטבלה:
+      <table>
+        <tr><th>שם מקורי</th><th>שם חדש</th></tr>
+        <tr><td><span class="f">location_id</span></td><td><span class="f">City</span></td></tr>
+        <tr><td><span class="f">time</span></td><td><span class="f">Date</span></td></tr>
+        <tr><td><span class="f">temperature_2m_max (°C)</span></td><td><span class="f">TempMax</span></td></tr>
+        <tr><td><span class="f">temperature_2m_min (°C)</span></td><td><span class="f">TempMin</span></td></tr>
+        <tr><td><span class="f">precipitation_sum (mm)</span></td><td><span class="f">Rain_mm</span></td></tr>
+        <tr><td><span class="f">wind_speed_10m_max (km/h)</span></td><td><span class="f">WindMax</span></td></tr>
+      </table></li>
+    <li><b>סוגי נתונים.</b> ודאו שעמודת התאריך מזוהה כתאריך ושעמודות הערכים מזוהות כמספרים עשרוניים. תקנו במידת הצורך.</li>
+    <li><b>שמות הערים.</b> בעמודה <span class="f">City</span> מופיעים מספרים. החליפו כל מספר בשם העיר לפי המפתח:
+      <div class="map box"><span>0 · ירושלים</span><span>1 · תל אביב</span><span>2 · חיפה</span><span>3 · באר שבע</span><span>4 · אילת</span><span>5 · טבריה</span></div>
+      לפני ההחלפה שנו את סוג הנתונים של העמודה <span class="f">City</span> ל-Text. כל עוד העמודה מספרית, Replace Values לא יאפשר להכניס שם עיר במקום מספר.</li>
+    <li><b>מתוך עמודת התאריך, בלשונית Add Column הוסיפו 3 עמודות חדשות:</b> <span class="f">Year</span> (שנה), <span class="f">MonthNum</span> (מספר החודש) ו-<span class="f">Month</span> (שם החודש). שנו את שמות העמודות שנוצרו לשמות אלה.</li>
+    <li><b>יום גשום או יבש.</b> הוסיפו עמודה מותנית (<b>Conditional Column</b>) בשם <span class="f">RainDay</span>: כאשר <span class="f">Rain_mm</span> גדול או שווה ל-1 הערך יהיה "יום גשום", ובכל מקרה אחר "יום יבש".</li>
+  </ol>
+  <div class="note">בסיום החלק ודאו שהתקבלה טבלה אחת עם 10 עמודות, ללא שורות ריקות, ושבעמודה City מופיעים שמות ערים. מספר השורות צריך להיות 6 ערים כפול 699 ימים.</div>
+  <p>לאחר שבדקתם - טענו את הנתונים למודל באמצעות <b>Close &amp; Apply</b>.</p>
+</section>
+
+<section id="b">
+  <h2>חלק ב · הכנת המודל</h2>
+  <ul class="tight">
+    <li><b>מיון חודשים.</b> עמודת שם החודש ממוינת לפי הא"ב. כדי שהיא תהיה ממוינת לפי סדר החודשים (ולא אוגוסט, אוקטובר, אפריל וכו') אנחנו צריכים למיין אותה לפי עמודת מספר החודש (<span class="f">MonthNum</span>). עמדו על עמודת <span class="f">Month</span> בתצוגת הטבלה (Table view), עברו ללשונית <b>Column tools</b>, והגדירו <b>Sort by column</b> כך שהעמודה <span class="f">Month</span> תמוין לפי <span class="f">MonthNum</span>.</li>
+    <li><b>סיכום אוטומטי.</b> Power BI מסכם עמודות מספריות כברירת מחדל (אפשר לזהות את זה לפי סימן Σ ליד שם העמודה). לא הגיוני לסכם שנים או מספרי חודשים, ולכן צריך לבטל את הסיכום בעמודות <span class="f">Year</span> ו-<span class="f">MonthNum</span>: עמדו על העמודה ברשימת השדות, עברו ללשונית <b>Column tools</b>, ובתיבה <b>Summarization</b> בחרו <b>Don't summarize</b>. חזרו על הפעולה עבור העמודה השנייה.</li>
+  </ul>
+</section>
+
+<section id="c">
+  <h2>חלק ג · עמוד 1: טמפרטורות</h2>
+  <p>לפניכם הגרפים של העמוד הראשון. שחזרו אותם בקובץ ה-PBIX שלכם. לכל גרף ניתן לפתוח הסבר על אופן הבנייה. השתמשו בו רק אם לא הצלחתם לבנות לבד.</p>
+
+  <h3>סלייסרים (בשני העמודים)</h3>
+  <div class="visual">
+    <p class="type">שלושה סלייסרים: עיר, שנה, חודש</p>
+    <img src="img/slicer-city.png" srcset="img/slicer-city.png 1.5x" alt="סלייסר ערים בכפתורים">
+    <img src="img/slicer-year-month.png" srcset="img/slicer-year-month.png 1.5x" alt="סלייסר שנה בכפתורים וסלייסר חודש ברשימה נפתחת">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>עיר</th><td><span class="f">City</span>, כפתורים</td></tr>
+        <tr><th>שנה</th><td><span class="f">Year</span>, כפתורים</td></tr>
+        <tr><th>חודש</th><td><span class="f">Month</span>, רשימה נפתחת</td></tr>
+      </table>
+      <p>הסלייסרים מופיעים בשני העמודים ומסונכרנים ביניהם. את הסנכרון מגדירים בלשונית View.</p>
+      <p>בחלונית העיצוב, תחת Slicer settings, בחרו כיצד להציג את הערכים בסלייסר: כפתורים או רשימה נפתחת.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>שלושה כרטיסים</h4>
+    <p class="type">Card</p>
+    <img src="img/cards.png" srcset="img/cards.png 1.5x" alt="שלושה כרטיסים: השיא החם, השיא הקר, ממוצע מקסימום יומי">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>השיא החם</th><td><span class="f">TempMax</span>, Maximum</td></tr>
+        <tr><th>השיא הקר</th><td><span class="f">TempMin</span>, Minimum</td></tr>
+        <tr><th>ממוצע מקסימום יומי</th><td><span class="f">TempMax</span>, Average</td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>שימו לב: לכל כרטיס צבירה אחרת, ואף אחת מהן אינה ברירת המחדל. התווית שמתחת למספר היא שם השדה בוויזואל. כדי לשנות אותה, לחצו פעמיים על שם השדה באזור השדות של הוויזואל.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>טמפרטורה מקסימלית ממוצעת לפי חודש</h4>
+    <p class="type">Line chart</p>
+    <img src="img/line.png" srcset="img/line.png 1.5x" alt="גרף קו של טמפרטורה מקסימלית ממוצעת לפי חודש, קו לכל עיר">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>X-axis</th><td><span class="f">Date</span> (היררכיה: שנה וחודש)</td></tr>
+        <tr><th>Y-axis</th><td><span class="f">TempMax</span>, Average</td></tr>
+        <tr><th>Legend</th><td><span class="f">City</span></td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>כאשר מוסיפים שדה תאריך לציר, נוצרת אוטומטית היררכיה: Year, Quarter, Month, Day. הסירו בעזרת X את Quarter ואת Day, כך שיישארו רק השנה והחודש. בשלב זה הגרף מציג את השנים בלבד. כדי להציג שנה וחודש ברצף אחד, עמדו עם העכבר על הגרף ולחצו על החץ המפוצל כלפי מטה (Expand all down one level) בשורת האייקונים שמעליו.</p>
+      <p>לכל עיר צבע קבוע, שחוזר בכל הגרפים בדשבורד.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>ממוצע הטמפרטורה המקסימלית לפי עיר</h4>
+    <p class="type">Clustered bar chart</p>
+    <img src="img/bar-temp.png" srcset="img/bar-temp.png 1.5x" alt="גרף עמודות אופקי של ממוצע הטמפרטורה המקסימלית לפי עיר">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>Y-axis</th><td><span class="f">City</span></td></tr>
+        <tr><th>X-axis</th><td><span class="f">TempMax</span>, Average</td></tr>
+        <tr><th>Legend</th><td>אין</td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>מיינו מהגבוה לנמוך: שלוש הנקודות (...) בפינת הגרף, Sort axis, בחרו את TempMax ואז Sort descending. הוסיפו תוויות נתונים והסירו את קווי הרשת. הגדירו לכל עיר את הצבע שלה.</p>
+      <p>שימו לב: בגרף אופקי ציר ה-Y הוא ציר הקטגוריות וציר ה-X הוא ציר הערכים, ובהתאם יש לכתוב את כותרות הצירים.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>טווח הטמפרטורות לאורך השנה</h4>
+    <p class="type">Area chart</p>
+    <img src="img/area.png" srcset="img/area.png 1.5x" alt="גרף שטח של טמפרטורה מקסימלית ומינימלית ממוצעת לפי חודש">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>X-axis</th><td><span class="f">Month</span></td></tr>
+        <tr><th>Y-axis</th><td><span class="f">TempMax</span> ו-<span class="f">TempMin</span>, שניהם Average</td></tr>
+        <tr><th>Legend</th><td>אין (שני השדות ב-Y יוצרים את המקרא)</td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>שימו לב: ב-Power BI קיימים Area chart, שבו כל סדרה מתחילה מהציר והשטחים חופפים, ו-Stacked area chart, שבו כל סדרה נערמת מעל הקודמת והגובה העליון הוא הסכום שלהן. בחרו את הסוג המתאים ונמקו.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>ימים חמים, 35 מעלות ומעלה</h4>
+    <p class="type">Clustered column chart</p>
+    <img src="img/hot-days.png" srcset="img/hot-days.png 1.5x" alt="גרף עמודות של מספר הימים החמים לפי עיר ושנה">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>X-axis</th><td><span class="f">City</span></td></tr>
+        <tr><th>Y-axis</th><td><span class="f">Date</span>, Count</td></tr>
+        <tr><th>Legend</th><td><span class="f">Year</span></td></tr>
+        <tr><th>סינון</th><td>ברמת הוויזואל: <span class="f">TempMax</span> גדול או שווה ל-35</td></tr>
+      </table>
+      <p>כל שורה בטבלה מייצגת יום, ולכן ספירת תאריכים היא ספירת ימים.</p>
+      <p>את הסינון מוסיפים בחלונית Filters, תחת Filters on this visual. גררו לשם את TempMax מרשימת השדות, בחרו Advanced filtering והגדירו is greater than or equal to 35.</p>
+    </div></details>
+  </div>
+
+</section>
+
+<section id="d">
+  <h2>חלק ד · עמוד 2: גשם</h2>
+  <p>העתיקו את הסלייסרים מעמוד 1 והדביקו אותם בעמוד 2. בהדבקה יופיע חלון ששואל אם לסנכרן את הסלייסרים: בחרו <b>Sync</b>. אם החלון לא הופיע, הגדירו את הסנכרון בלשונית View באמצעות <b>Sync slicers</b>.</p>
+
+  <div class="visual">
+    <h4>גשם יומי ממוצע לפי חודש, 2025 מול 2026</h4>
+    <p class="type">Clustered column chart</p>
+    <img src="img/rain-month.png" srcset="img/rain-month.png 1.5x" alt="גרף עמודות של גשם יומי ממוצע לפי חודש, 2025 מול 2026">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>X-axis</th><td><span class="f">Month</span></td></tr>
+        <tr><th>Y-axis</th><td><span class="f">Rain_mm</span>, Average</td></tr>
+        <tr><th>Legend</th><td><span class="f">Year</span></td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>ברירת המחדל היא Sum, כמו בטבלת ציר. שנו ל-Average. הנתונים מסתיימים בנובמבר 2026, ולכן בדצמבר מופיעה עמודה אחת בלבד.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>כמות גשם מצטברת לפי עיר, מילימטר</h4>
+    <p class="type">Clustered bar chart</p>
+    <img src="img/rain-total.png" srcset="img/rain-total.png 1.5x" alt="גרף עמודות אופקי של כמות הגשם המצטברת לפי עיר">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>Y-axis</th><td><span class="f">City</span></td></tr>
+        <tr><th>X-axis</th><td><span class="f">Rain_mm</span>, Sum</td></tr>
+        <tr><th>Legend</th><td>אין</td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>בגרף זה Sum מתאים, משום שכל עמודה מייצגת עיר אחת. צבעי הערים והמיון זהים לעמוד 1.</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>ימים גשומים מול ימים יבשים</h4>
+    <p class="type">100% stacked column chart</p>
+    <img src="img/rain-days.png" srcset="img/rain-days.png 1.5x" alt="גרף עמודות מוערם ל-100 אחוז של ימים גשומים ויבשים לפי עיר">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>X-axis</th><td><span class="f">City</span></td></tr>
+        <tr><th>Y-axis</th><td><span class="f">Date</span>, Count</td></tr>
+        <tr><th>Legend</th><td><span class="f">RainDay</span></td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>החלוקה לימים גשומים ויבשים מבוססת על העמודה שבניתם ב-Power Query.</p>
+      <p>הימים הגשומים מופיעים צמודים לציר, כי המקטעים נערמים לפי סדר המקרא, שממוין לפי הא"ב. כך המקטע הגשום של כל עיר מתחיל מאותו קו בסיס, וזו הדרך הנכונה להשוות בין הערים: את הקטגוריה שרוצים להשוות שמים צמוד לציר. אילו הימים היבשים היו למטה, המקטעים הגשומים היו מתחילים בגבהים שונים וקשה היה להשוות ביניהם. במקרה כזה היה צריך לשנות את סדר המקרא (בשלוש הנקודות של הגרף: Sort legend).</p>
+    </div></details>
+  </div>
+
+  <div class="visual">
+    <h4>הקשר בין טמפרטורה לגשם</h4>
+    <p class="type">Scatter chart</p>
+    <img src="img/scatter.png" srcset="img/scatter.png 1.5x" alt="גרף פיזור של ממוצע טמפרטורה מקסימלית מול גשם מצטבר, נקודה לכל עיר">
+    <details><summary>איך זה בנוי?</summary><div class="inner">
+      <table>
+        <tr><th>Values</th><td><span class="f">City</span></td></tr>
+        <tr><th>X-axis</th><td><span class="f">TempMax</span>, Average</td></tr>
+        <tr><th>Y-axis</th><td><span class="f">Rain_mm</span>, Sum</td></tr>
+        <tr><th>סינון</th><td>אין</td></tr>
+      </table>
+      <p>כדי שיופיע שם העיר ליד כל נקודה, הפעילו את Category label בחלונית העיצוב (Format visual). שימו לב: ללא שדה ב-Values כל הנתונים מוצגים כנקודה אחת.</p>
+    </div></details>
+  </div>
+
+</section>
+
+<section id="e">
+  <h2>חלק ה · אחרי בניית הגרפים - הקפידו על הנראות</h2>
+  <ul class="tight">
+    <li><b>כותרות:</b> לא מופיעות כותרות אוטומטיות כמו Average of TempMax. כל כותרת (של הגרף ושל הצירים) מתארת את התוכן, וכל ציר כולל יחידות מידה.</li>
+    <li><b>צבעים:</b> לכל עיר צבע קבוע בכל הגרפים, וכך גם לכל שנה.</li>
+    <li><b>מיון:</b> קטגוריות ממוינות לפי ערך, וחודשים לפי סדר השנה (משתנה מסולם סדר).</li>
+    <li><b>צבירה:</b> לכל שדה מספרי נבחר הסיכום המתאים (סכום, ממוצע, מקסימום וכו'), ולא נשארה ברירת המחדל.</li>
+  </ul>
+  <p>שמרו את קובץ ה-PBIX בהתאם להנחיות ההגשה.</p>
+</section>
+
+</main>
+
+<footer>Power Query · Weather Dashboard · CSV Source · ETL · Visualization</footer>
+</body>
+</html>
